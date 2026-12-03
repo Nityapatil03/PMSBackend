@@ -11,7 +11,7 @@ connectDB();
 
 const allowedOrigins = [
     "http://localhost:5173",
-    "https://pm-sfrontend.vercel.app",
+    "https://pms-frontend-one-chi.vercel.app",
     ...(process.env.CLIENT_URL ? process.env.CLIENT_URL.split(",").map((u) => u.trim()) : []),
 ];
 
