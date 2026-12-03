@@ -11,16 +11,34 @@ connectDB();
 
 const allowedOrigins = [
     "http://localhost:5173",
+    "http://127.0.0.1:5173",
     "https://pms-frontend-one-chi.vercel.app",
-    ...(process.env.CLIENT_URL ? process.env.CLIENT_URL.split(",").map((u) => u.trim()) : []),
+    "https://pms-frontend-mauve-five.vercel.app",
+    ...(process.env.CLIENT_URL
+        ? process.env.CLIENT_URL.split(",").map((u) => u.trim().replace(/\/+$/, "")).filter(Boolean)
+        : []),
 ];
+
+const isAllowedOrigin = (origin) => {
+    if (allowedOrigins.includes(origin)) return true;
+    try {
+        const { protocol, hostname } = new URL(origin);
+        return (
+            protocol === "https:" &&
+            hostname.startsWith("pms-frontend") &&
+            hostname.endsWith(".vercel.app")
+        );
+    } catch {
+        return false;
+    }
+};
 
 app.use(cors({
     origin: (origin, callback) => {
-        if (!origin || allowedOrigins.includes(origin)) {
+        if (!origin || isAllowedOrigin(origin)) {
             return callback(null, true);
         }
-        return callback(new Error("Not allowed by CORS"));
+        return callback(new Error(`Not allowed by CORS: ${origin}`));
     },
     credentials: true
 }));
