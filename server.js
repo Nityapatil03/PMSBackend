@@ -9,8 +9,19 @@ const app = express();
 // Connect to MongoDB
 connectDB();
 
+const allowedOrigins = [
+    "http://localhost:5173",
+    "https://pm-sfrontend.vercel.app",
+    ...(process.env.CLIENT_URL ? process.env.CLIENT_URL.split(",").map((u) => u.trim()) : []),
+];
+
 app.use(cors({
-    origin: process.env.CLIENT_URL || "http://localhost:5173",
+    origin: (origin, callback) => {
+        if (!origin || allowedOrigins.includes(origin)) {
+            return callback(null, true);
+        }
+        return callback(new Error("Not allowed by CORS"));
+    },
     credentials: true
 }));
 app.use(express.json());
